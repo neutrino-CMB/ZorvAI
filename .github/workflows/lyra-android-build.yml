@@ -30,7 +30,12 @@ jobs:
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
           test -n "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses
-          "$SDKMANAGER" --channel=3 "platforms;android-37" "build-tools;35.0.0" "ndk;27.0.12077973"
+          "$SDKMANAGER" "platforms;android-37.0" "build-tools;35.0.0" "ndk;27.0.12077973"
+          # SDK 37.0 is published under android-37.0; this project/AGP resolves compileSdk 37 as android-37.
+          if [ -d "$ANDROID_HOME/platforms/android-37.0" ] && [ ! -e "$ANDROID_HOME/platforms/android-37" ]; then
+            ln -s android-37.0 "$ANDROID_HOME/platforms/android-37"
+          fi
+          test -f "$ANDROID_HOME/platforms/android-37/android.jar"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
