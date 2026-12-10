@@ -5,22 +5,11 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-
-    <!-- 深空底色（品牌渐变） -->
     <path android:pathData="M0,0 H108 V108 H0 Z">
         <aapt:attr name="android:fillColor">
-            <gradient
-                android:type="linear"
-                android:startX="0" android:startY="0"
-                android:endX="108" android:endY="108"
-                android:startColor="#0B2A3A"
-                android:endColor="#06121F" />
+            <gradient android:type="linear" android:startX="10" android:startY="4" android:endX="98" android:endY="108"
+                android:startColor="#102B60" android:centerColor="#07152F" android:endColor="#030816" />
         </aapt:attr>
     </path>
-
-    <!-- 低透明度青色对角点缀，增加层次 -->
-    <path
-        android:pathData="M0,108 L108,0 L108,30 L30,108 Z"
-        android:fillColor="#16C9C9"
-        android:fillAlpha="0.10" />
+    <path android:pathData="M-12,92 C24,72 60,76 120,42" android:strokeColor="#2F78C8" android:strokeAlpha="0.28" android:strokeWidth="1.5" android:fillColor="#00000000" />
 </vector>
