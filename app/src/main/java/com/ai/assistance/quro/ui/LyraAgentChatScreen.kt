@@ -18,7 +18,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import com.ai.assistance.quro.core.agent.QuroAgentTrace
 import org.json.JSONArray
@@ -28,7 +27,6 @@ import org.json.JSONObject
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 internal fun LyraAgentChatScreen(vm: QuroChatViewModel) {
-    val context = LocalContext.current
     val messages by vm.messages.collectAsState()
     val busy by vm.busy.collectAsState()
     val currentId by vm.currentId.collectAsState()
@@ -74,22 +72,31 @@ internal fun LyraAgentChatScreen(vm: QuroChatViewModel) {
         update = { webView = it }
     )
 
-    LaunchedEffect(pageReady, messages, busy, traces.size, currentId) {
+    LaunchedEffect(pageReady, messages, busy, traces.toList(), currentId) {
         val view = webView ?: return@LaunchedEffect
         if (!pageReady) return@LaunchedEffect
-        val steps = JSONArray()
+        val stepByTag = linkedMapOf<String, JSONObject>()
         traces.forEach { event ->
-            if (event.kind == QuroAgentTrace.TraceKind.ACTION ||
-                event.kind == QuroAgentTrace.TraceKind.RESULT ||
-                event.kind == QuroAgentTrace.TraceKind.STATUS
-            ) {
-                steps.put(JSONObject()
-                    .put("name", event.tag.ifBlank { event.summary })
-                    .put("args", if (event.kind == QuroAgentTrace.TraceKind.ACTION) event.detail else "")
-                    .put("result", if (event.kind == QuroAgentTrace.TraceKind.RESULT) event.detail.ifBlank { event.summary } else "")
-                    .put("state", if (event.kind == QuroAgentTrace.TraceKind.RESULT) "done" else "run"))
+            val key = event.tag.ifBlank { event.summary }
+            when (event.kind) {
+                QuroAgentTrace.TraceKind.ACTION -> {
+                    stepByTag[key] = JSONObject()
+                        .put("name", key)
+                        .put("args", event.detail)
+                        .put("result", "")
+                        .put("state", "run")
+                }
+                QuroAgentTrace.TraceKind.RESULT -> {
+                    val step = stepByTag[key] ?: JSONObject().put("name", key).put("args", "")
+                    step.put("result", event.detail.ifBlank { event.summary })
+                    step.put("state", "done")
+                    stepByTag[key] = step
+                }
+                else -> Unit
             }
         }
+        val steps = JSONArray()
+        stepByTag.values.forEach { steps.put(it) }
         val visibleMessages = messages.filterNot { it.hidden }
         val payload = JSONObject().apply {
             put("busy", busy)
