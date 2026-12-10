@@ -460,6 +460,10 @@ fun ChatScreen(
     darkModeTri: String = "system",
     onSetDarkModeTri: (String) -> Unit = {},
 ) {
+    if (!androidx.compose.ui.platform.LocalInspectionMode.current) {
+        LyraAgentChatScreen(vm)
+        return
+    }
     val cs = MaterialTheme.colorScheme
     // ── 外部指令落地（Breeno TEXT_DIRECTIVE 范式，2026-10-30）──
     // 第三方 App 经广播 / 系统分享 / quro://assistant 深链把一句话交进来 → 这里取走并直接发送。
