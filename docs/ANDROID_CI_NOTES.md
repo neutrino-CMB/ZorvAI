@@ -1,0 +1,1 @@
+The CI build requests Android SDK 37 from the preview channel because the project currently sets compileSdk = 37. If Android 37 becomes part of the stable SDK channel, the workflow can drop the explicit preview-channel flag.
