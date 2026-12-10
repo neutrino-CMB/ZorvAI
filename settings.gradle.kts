@@ -1,12 +1,13 @@
 pluginManagement {
     repositories {
-        // 阿里云镜像优先：本机直连 Maven Central / Google 不通，先走镜像避免超时重试导致的解析失败
-        maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
-        maven { url = uri("https://maven.aliyun.com/repository/public") }
-        maven { url = uri("https://maven.aliyun.com/repository/google") }
-        google()
+        // CI runners can reach the canonical repositories directly. Keep mirrors as fallback
+        // for developer networks where Google/Maven Central may be blocked.
         gradlePluginPortal()
+        google()
         mavenCentral()
+        maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
+        maven { url = uri("https://maven.aliyun.com/repository/google") }
+        maven { url = uri("https://maven.aliyun.com/repository/public") }
     }
 }
 dependencyResolutionManagement {
