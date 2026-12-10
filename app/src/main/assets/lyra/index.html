@@ -2089,7 +2089,7 @@ window.addEventListener("error",function(e){try{var t=document.getElementById("t
 (function(){
  function nativeSend(){var field=document.getElementById("ta");var text=field?String(field.value||"").trim():"";if(!text)return;if(!window.LyraNative||!window.LyraNative.sendMessage){toast("宿主 Agent 尚未连接");return;}window.LyraNative.sendMessage(text);field.value="";try{autoGrow();}catch(e){}try{document.getElementById("txState").textContent="TX ▸ SENT TO AGENT";}catch(e){}}
  window.send=nativeSend;var sendBtn=document.getElementById("send");if(sendBtn)sendBtn.onclick=nativeSend;
- var field=document.getElementById("ta");if(field)field.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();nativeSend();}});
+ var field=document.getElementById("ta");if(field)field.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();e.stopImmediatePropagation();nativeSend();}},true);
  window.LyraNativeSync=function(raw){try{var data=typeof raw==="string"?JSON.parse(raw):raw;var c=chat();if(!c){newChat();c=chat();}c.msgs=(data.messages||[]).map(function(m){return{role:m.role==="user"?"user":"assistant",content:m.content||"",thinking:m.thinking||"",steps:m.steps||[],t:m.t||Date.now(),hidden:!!m.hidden,error:!!m.error};});if(data.title)c.title=data.title;renderChat();var state=document.getElementById("txState");if(state)state.textContent=data.busy?"AGENT ▸ EXECUTING":"AGENT ▸ READY";var mic=document.getElementById("micBtn");if(mic)mic.style.display="none";}catch(e){try{toast("LYRA 同步失败："+e.message);}catch(_){}}};
  try{go("chat");}catch(e){}
 })();
