@@ -39,12 +39,12 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
-
-      - name: Make Gradle wrapper executable
-        run: chmod +x ./gradlew
+        with:
+          gradle-version: '8.13'
+          validate-wrappers: false
 
       - name: Build full debug APK
-        run: ./gradlew :app:assembleFullDebug --stacktrace
+        run: gradle :app:assembleFullDebug --stacktrace
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
