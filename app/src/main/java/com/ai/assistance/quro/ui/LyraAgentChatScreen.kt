@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -36,6 +38,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import com.ai.assistance.quro.core.agent.QuroAgentTrace
+import com.ai.assistance.quro.core.chat.ApprovalDecision
+import com.ai.assistance.quro.ui.chat.ApprovalCard
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -45,6 +49,7 @@ import org.json.JSONObject
 internal fun LyraAgentChatScreen(vm: QuroChatViewModel, modelVm: QuroModelConfigViewModel, personaVm: QuroPersonaViewModel) {
     val messages by vm.messages.collectAsState()
     val busy by vm.busy.collectAsState()
+    val approvalRequest by vm.approvalRequest.collectAsState()
     val currentId by vm.currentId.collectAsState()
     val conversations by vm.conversations.collectAsState()
     val thinking by vm.thinking.collectAsState()
@@ -211,6 +216,21 @@ internal fun LyraAgentChatScreen(vm: QuroChatViewModel, modelVm: QuroModelConfig
             confirmButton = { TextButton(onClick = { modelVm.save(); settingsOpen = false }) { Text("完成") } },
             dismissButton = { TextButton(onClick = { settingsOpen = false }) { Text("关闭") } }
         )
+    }
+
+    // Keep the native tool permission gate visible above the LYRA WebView.
+    // Never auto-approve: the user must explicitly allow or deny each gated action.
+    approvalRequest?.let { request ->
+        Dialog(
+            onDismissRequest = { /* An approval must receive an explicit decision. */ },
+            properties = DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            ApprovalCard(
+                request = request,
+                onAllow = { _, scope -> vm.resolveApproval(ApprovalDecision.Allow(scope)) },
+                onDeny = { _, note -> vm.resolveApproval(ApprovalDecision.Deny(note)) },
+            )
+        }
     }
 
     if (historyOpen) {
