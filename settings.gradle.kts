@@ -1,4 +1,13 @@
 pluginManagement {
+    // Resolve KSP directly to its implementation module. This avoids relying on the
+    // Gradle Plugin Portal marker artifact, which has been intermittently unavailable in CI.
+    resolutionStrategy {
+        eachPlugin {
+            if (requested.id.id == "com.google.devtools.ksp") {
+                useModule("com.google.devtools.ksp:symbol-processing-gradle-plugin:${requested.version}")
+            }
+        }
+    }
     repositories {
         // CI runners can reach the canonical repositories directly. Keep mirrors as fallback
         // for developer networks where Google/Maven Central may be blocked.
