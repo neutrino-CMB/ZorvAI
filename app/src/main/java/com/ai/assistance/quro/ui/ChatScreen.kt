@@ -461,7 +461,7 @@ fun ChatScreen(
     onSetDarkModeTri: (String) -> Unit = {},
 ) {
     if (!androidx.compose.ui.platform.LocalInspectionMode.current) {
-        LyraAgentChatScreen(vm)
+        LyraAgentChatScreen(vm, modelVm, personaVm)
         return
     }
     val cs = MaterialTheme.colorScheme
