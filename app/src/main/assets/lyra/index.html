@@ -515,20 +515,12 @@ body.perf .cover{background:#0A0F1E}
 
 </style>
 <style id="lyra-agent-glass-theme">
-:root{--cy:#9bdcff;--gold:#e6d5b5;--vi:#a9b9ff;--ink:#eaf4ff;--dim:#b8cde0;--faint:#8299b2;--line:rgba(151,207,245,.24);--line2:rgba(151,207,245,.14)}
+/* LYRA 原版布局、头像、背景与配色保持不动；只给聊天气泡增加玻璃质感。 */
 .msg.ai .bub,.msg.me .bub{position:relative;overflow:hidden;-webkit-backdrop-filter:blur(22px) saturate(145%);backdrop-filter:blur(22px) saturate(145%);border-radius:18px}
-.msg.ai .bub{color:#e8f5ff;background:linear-gradient(145deg,rgba(105,177,221,.20),rgba(26,49,76,.40) 48%,rgba(158,203,238,.10));border:1px solid rgba(165,220,255,.27);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -1px 0 rgba(8,20,38,.22),0 8px 26px rgba(0,0,0,.24)}
-.msg.me .bub{color:#fff3dc;background:linear-gradient(145deg,rgba(239,220,183,.27),rgba(173,157,130,.13) 48%,rgba(246,231,205,.09));border:1px solid rgba(242,221,186,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -1px 0 rgba(35,26,18,.12),0 8px 26px rgba(0,0,0,.22)}
-.msg.ai .bub:after,.msg.me .bub:after{content:"";position:absolute;inset:-120% -35%;pointer-events:none;background:linear-gradient(112deg,transparent 42%,rgba(255,255,255,.10) 49%,rgba(178,224,255,.12) 52%,transparent 60%);transform:translateX(-42%) rotate(8deg);animation:lyraGlassDrift 12s ease-in-out infinite}
+.msg.ai .bub{color:var(--bubAiTx);background:linear-gradient(145deg,rgba(105,177,221,.18),rgba(26,49,76,.38) 48%,rgba(158,203,238,.09));border:1px solid rgba(165,220,255,.27);box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 -1px 0 rgba(8,20,38,.22),0 8px 26px rgba(0,0,0,.22)}
+.msg.me .bub{color:var(--bubMeTx);background:linear-gradient(145deg,rgba(239,220,183,.24),rgba(173,157,130,.12) 48%,rgba(246,231,205,.08));border:1px solid rgba(242,221,186,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.27),inset 0 -1px 0 rgba(35,26,18,.12),0 8px 26px rgba(0,0,0,.20)}
+.msg.ai .bub:after,.msg.me .bub:after{content:"";position:absolute;inset:-120% -35%;pointer-events:none;background:linear-gradient(112deg,transparent 42%,rgba(255,255,255,.09) 49%,rgba(178,224,255,.10) 52%,transparent 60%);transform:translateX(-42%) rotate(8deg);animation:lyraGlassDrift 12s ease-in-out infinite}
 @keyframes lyraGlassDrift{0%,68%,100%{transform:translateX(-42%) rotate(8deg)}88%{transform:translateX(42%) rotate(8deg)}}
-.msg.ai .av{border-color:rgba(145,211,255,.4);box-shadow:0 0 18px rgba(103,194,255,.13)}
-.msg.me .av{border-color:rgba(239,220,183,.38)}
-.tools{border:1px solid rgba(145,190,255,.28);border-left:2px solid rgba(145,190,255,.72);border-radius:14px;background:rgba(35,53,82,.30);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.16)}
-.tstep{padding:3px 2px}.tstep .ti,.tstep b{color:#a8cfff}.tstep.run b,.tstep.run .ti{color:#9be2ff}
-.tres{border-radius:9px;background:rgba(119,193,235,.09);border:1px solid rgba(145,211,255,.17);color:#c4e7fb}
-.think{border-radius:13px;background:rgba(151,155,230,.09);border-color:rgba(178,182,255,.25);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-.ibar{border-radius:18px;clip-path:none;background:rgba(10,22,40,.66);border:1px solid rgba(145,211,255,.34);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 28px rgba(0,0,0,.22)}
-.ibar:before,.ibar:after{display:none}#send{clip-path:none;border-radius:13px}#chatAiName{color:#d9efff}
 </style>
 </head>
 <body>
