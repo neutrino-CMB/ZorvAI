@@ -248,5 +248,3 @@ private fun SettingSwitchRow(label: String, checked: Boolean, onCheckedChange: (
     }
 }
 
-
-}
