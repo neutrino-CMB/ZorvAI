@@ -152,6 +152,14 @@ internal fun LyraAgentChatScreen(vm: QuroChatViewModel, modelVm: QuroModelConfig
     }
 
 
+    DisposableEffect(Unit) {
+        onDispose {
+            pageReady = false
+            webView?.apply { stopLoading(); removeJavascriptInterface("LyraNative"); destroy() }
+            webView = null
+        }
+    }
+
     if (settingsOpen) {
         AlertDialog(
             onDismissRequest = { settingsOpen = false },
@@ -240,11 +248,5 @@ private fun SettingSwitchRow(label: String, checked: Boolean, onCheckedChange: (
     }
 }
 
-    DisposableEffect(Unit) {
-        onDispose {
-            pageReady = false
-            webView?.apply { stopLoading(); removeJavascriptInterface("LyraNative"); destroy() }
-            webView = null
-        }
-    }
+
 }
