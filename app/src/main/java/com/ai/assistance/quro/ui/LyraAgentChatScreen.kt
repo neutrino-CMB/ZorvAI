@@ -66,6 +66,16 @@ internal fun LyraAgentChatScreen(vm: QuroChatViewModel, modelVm: QuroModelConfig
     val mainHandler = remember { Handler(Looper.getMainLooper()) }
 
     LaunchedEffect(currentId) { traces.clear() }
+
+    // Preserve external text directives when LYRA replaces the legacy Compose chat.
+    LaunchedEffect(Unit) {
+        com.ai.assistance.quro.core.directive.AssistantDirectiveBus.pending.collect { directive ->
+            if (directive == null) return@collect
+            com.ai.assistance.quro.core.directive.AssistantDirectiveBus.consume()
+            runCatching { vm.send(directive.text) }
+        }
+    }
+
     LaunchedEffect(Unit) {
         QuroAgentTrace.flow.collect { event ->
             if (traces.none { it.id == event.id }) {
