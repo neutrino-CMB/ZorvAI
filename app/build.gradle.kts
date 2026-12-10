@@ -24,18 +24,19 @@ android {
     compileSdk = 37
     ndkVersion = "27.0.12077973" // 与独立编译 libquroplugin.so 的 NDK 一致（r27）
 
-    signingConfigs {
-        // 使用 keystore.properties 中配置的签名证书
-        create("release") {
-            storeFile = file(keystoreProperties["storeFile"] as String)
-            storePassword = keystoreProperties["storePassword"] as String
-            keyAlias = keystoreProperties["keyAlias"] as String
-            keyPassword = keystoreProperties["keyPassword"] as String
-            // 启用 V1+V2 签名：V1 签名兼容旧安装器，V2 签名提供更好的安全性
-            // version-control-info 已被禁用，不会污染 V1 签名链
-            enableV1Signing = true
-            enableV2Signing = true
-            enableV3Signing = true
+    // 本地/正式发布可通过 keystore.properties 配置 release 签名。
+    // CI 的 Debug 构建不应因缺少私有 keystore 而在配置阶段失败。
+    if (keystorePropertiesFile.exists()) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
+            }
         }
     }
 
@@ -77,7 +78,9 @@ android {
         release {
             isMinifyEnabled = false
             isShrinkResources = false
-            signingConfig = signingConfigs.getByName("release")
+            if (keystorePropertiesFile.exists()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
