@@ -154,7 +154,7 @@ class SandboxRuntime(
             val safeTimeoutMs = timeoutMs.coerceIn(100, 120_000)
             val err = engine.evalPlugin(js, callback, safeTimeoutMs)
             val fuseMessage = JsExecutionCircuitBreaker.record(err == null)
-            Result(logs, resultJson, listOfNotNull(err, fuseMessage).joinToString("\\n").ifBlank { null })
+            Result(logs, resultJson, listOfNotNull(err, fuseMessage).joinToString("\\n").takeIf { it.isNotBlank() })
         } catch (t: Throwable) {
             val failure = "JS 执行异常：${t.message ?: t::class.java.simpleName}"
             val fuseMessage = JsExecutionCircuitBreaker.record(false)
