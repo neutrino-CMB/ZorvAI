@@ -14,6 +14,6 @@ The debug APK is written to:
 app/build/outputs/apk/full/debug/
 ```
 
-The GitHub Actions workflow `LYRA Android build` runs this task on pushes to `feat/lyra-agent-chat` and uploads the debug APK as a 14-day artifact.
+The GitHub Actions workflow `LYRA Android build` runs this task on pushes to `feat/lyra-agent-chat` and `feat/lyra-personal-agent` and uploads the debug APK as a 14-day artifact.
 
 A distributable release APK still needs the project's release signing keystore. Do not publish an unsigned or debug-signed build as an update to an existing signed installation.
