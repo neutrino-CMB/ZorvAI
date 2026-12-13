@@ -82,3 +82,26 @@ This is a preservation map, not a claim that every feature has been independentl
 ## Known build workflow issue
 
 The previous workflow push filter only named `feat/lyra-agent-chat`. The personal-agent branch must be included explicitly or pushes will not run CI automatically. This baseline change adds that branch without changing the Gradle build variant or signing behavior.
+
+## Confirmed build blocker — runtime snapshot provenance
+
+The current GitHub Actions failure is not a Lyra or Kotlin compilation defect. The build reaches `:dshmobile:app:mergeDebugAssets` and is stopped by the deliberate guard in `dshmobile/app/build.gradle.kts` because `dshmobile/app/src/main/assets/snapshot.tar.xz` is absent. Keep this guard.
+
+Repository inspection confirmed:
+
+- `dshmobile/.gitignore` excludes `app/src/main/assets/snapshot.tar.xz`, `app/src/main/assets/snapshot.sha256`, and the generated `snapshot/` directory. The embedded `dshmobile` tree has no checked-in `base/` directory.
+- The embedded module does contain its snapshot builder, configuration, integrity checks, and build scripts. `dshmobile/scripts/build-snapshot-013.mjs` expects an ABI-specific base archive staged as `.deploy-tmp/arm64-base/base-usr.tar.xz` or `.deploy-tmp/x64-base/base-usr.tar.xz`, optionally with `base-dsh.tar.xz`; it produces the runtime snapshot under `.deploy-tmp/snapshot-013/<abi>/snapshot.tar.xz`.
+- `dshmobile/README.md` identifies a separate coordination repository as the authoritative place for snapshot construction. That repository could not be read through the current GitHub connection, so its exact source inputs remain unverified.
+- The public upstream APK repository `kelai141/dsh-mobile-apk` has Git LFS pointers for ABI base archives (arm64: 68,959,460 bytes; x86_64: 80,933,336 bytes; shared dsh base: 45,830,328 bytes). The GitHub Contents API returns the 133-byte LFS pointer, not the archive bytes.
+- Those public upstream `main` inputs must not be assumed compatible: its contract pins `dsh-v0.2.2-rc.3`, while this embedded branch pins `dsh-v0.2.2-rc.5`; the engine overlay manifests also differ (380 versus 339 packages). This is evidence of version drift, not proof that the base archives are unusable, so compatibility must be tested rather than guessed.
+- The current ZorvAI Android workflow runs Gradle directly and has no step to fetch, build, verify, or stage the snapshot.
+
+### Recovery requirements
+
+1. Recover the authoritative coordination-repository source revision and matching base inputs for the embedded `0.2.2-rc.5` runtime.
+2. Verify LFS objects are materialized (not pointer text), hash-checked, ABI-correct, and safe to redistribute. Do not use device-derived archives until secret stripping and provenance are established.
+3. Reproduce the snapshot with the embedded builder and its matching configuration, then run full archive decode/layout checks before Gradle.
+4. Pass the generated snapshot into the Android job as a same-run artifact or build it in the same job; never reuse an artifact from an unrelated commit.
+5. Keep the Gradle guard and the `:dshmobile:app` module enabled. No stale snapshot, placeholder archive, module exclusion, or guard bypass is an acceptable fix.
+
+Current status: **root cause confirmed; recovery input provenance still blocked; no APK artifact produced by the failed run.**
