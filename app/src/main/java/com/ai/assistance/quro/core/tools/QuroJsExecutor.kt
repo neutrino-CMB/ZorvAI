@@ -2,6 +2,7 @@ package com.ai.assistance.quro.core.tools
 
 import com.ai.assistance.quro.plugin.PluginSetDataCallback
 import com.ai.assistance.quro.plugin.QuickJsEngine
+import com.ai.assistance.quro.core.scripting.JsExecutionCircuitBreaker
 
 /**
  * 离线 JS 执行后端：走 App 已编入的 libquroplugin.so（QuickJS 原生沙箱）。
@@ -48,9 +49,16 @@ object QuroJsExecutor {
 
         return try {
             val err = engine.evalPlugin(wrapped, callback, timeoutMs.coerceIn(100, 120_000))
-            if (err != null) "⚠️ JS 执行错误：$err" else out.toString().trim().ifBlank { "(无输出)" }
+            val fuseMessage = JsExecutionCircuitBreaker.record(err == null)
+            listOfNotNull(
+                err?.let { "⚠️ JS 执行错误：$it" },
+                fuseMessage,
+                if (err == null) out.toString().trim().ifBlank { "(无输出)" } else null,
+            ).joinToString("\n")
         } catch (t: Throwable) {
-            "⚠️ JS 执行异常：${t.message ?: t::class.java.simpleName}"
+            val failure = "⚠️ JS 执行异常：${t.message ?: t::class.java.simpleName}"
+            val fuseMessage = JsExecutionCircuitBreaker.record(false)
+            listOfNotNull(failure, fuseMessage).joinToString("\n")
         } finally {
             // 即使 JNI 执行或回调抛错，也必须释放 QuickJS Runtime 与 JNI 全局引用。
             runCatching { engine.destroy() }
