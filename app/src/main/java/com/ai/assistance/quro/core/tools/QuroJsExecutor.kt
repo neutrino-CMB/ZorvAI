@@ -46,9 +46,15 @@ object QuroJsExecutor {
             append(code)
         }
 
-        val err = engine.evalPlugin(wrapped, callback, timeoutMs)
-        engine.destroy()
-        return if (err != null) "⚠️ JS 执行错误：$err" else out.toString().trim().ifBlank { "(无输出)" }
+        return try {
+            val err = engine.evalPlugin(wrapped, callback, timeoutMs.coerceIn(100, 120_000))
+            if (err != null) "⚠️ JS 执行错误：$err" else out.toString().trim().ifBlank { "(无输出)" }
+        } catch (t: Throwable) {
+            "⚠️ JS 执行异常：${t.message ?: t::class.java.simpleName}"
+        } finally {
+            // 即使 JNI 执行或回调抛错，也必须释放 QuickJS Runtime 与 JNI 全局引用。
+            runCatching { engine.destroy() }
+        }
     }
 
     /** hostSetData 回传的是 JSON 编码串（字符串会被包一层双引号），这里剥壳还原。 */
