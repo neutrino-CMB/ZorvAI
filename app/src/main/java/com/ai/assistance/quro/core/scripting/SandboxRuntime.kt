@@ -150,9 +150,16 @@ class SandboxRuntime(
                 runCatching { dispatcher.dispatch(api, paramsJson) }
                     .getOrElse { """{"error":"${it.message}"}""" }
         }
-        val err = engine.evalPlugin(js, callback, timeoutMs)
-        engine.destroy()
-        return Result(logs, resultJson, err)
+        return try {
+            val safeTimeoutMs = timeoutMs.coerceIn(100, 120_000)
+            val err = engine.evalPlugin(js, callback, safeTimeoutMs)
+            Result(logs, resultJson, err)
+        } catch (t: Throwable) {
+            Result(logs, resultJson, "JS 执行异常：${t.message ?: t::class.java.simpleName}")
+        } finally {
+            // JNI/回调异常也不能跳过释放；避免 QuickJS Runtime 和 callback global ref 泄漏。
+            runCatching { engine.destroy() }
+        }
     }
 
     /* ===================== 工具 ===================== */
