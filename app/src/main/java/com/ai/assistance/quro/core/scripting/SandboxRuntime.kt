@@ -153,9 +153,12 @@ class SandboxRuntime(
         return try {
             val safeTimeoutMs = timeoutMs.coerceIn(100, 120_000)
             val err = engine.evalPlugin(js, callback, safeTimeoutMs)
-            Result(logs, resultJson, err)
+            val fuseMessage = JsExecutionCircuitBreaker.record(err == null)
+            Result(logs, resultJson, listOfNotNull(err, fuseMessage).joinToString("\\n").ifBlank { null })
         } catch (t: Throwable) {
-            Result(logs, resultJson, "JS 执行异常：${t.message ?: t::class.java.simpleName}")
+            val failure = "JS 执行异常：${t.message ?: t::class.java.simpleName}"
+            val fuseMessage = JsExecutionCircuitBreaker.record(false)
+            Result(logs, resultJson, listOfNotNull(failure, fuseMessage).joinToString("\\n"))
         } finally {
             // JNI/回调异常也不能跳过释放；避免 QuickJS Runtime 和 callback global ref 泄漏。
             runCatching { engine.destroy() }
